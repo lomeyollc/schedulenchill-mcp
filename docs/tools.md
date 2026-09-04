@@ -1,0 +1,273 @@
+# Tool reference
+
+The full surface of the Schedule & Chill MCP server, generated from the running server so
+it cannot drift from what the tools actually accept.
+
+Endpoint: `https://schedulenchill.com/mcp-oauth` (OAuth 2.1) or `https://schedulenchill.com/mcp`
+(bearer token). Both expose everything below.
+
+Parameter schemas are delivered by the protocol itself — your client shows them when it
+lists the tools. What follows is the intent of each tool and the traps worth knowing before
+you call it.
+
+---
+
+# Tools
+
+## `schedule_post`
+
+Create a post for one or more connected social accounts.
+
+TIMING IS REQUIRED. Pass `when` — it has no default, because publishing is
+irreversible and is never assumed:
+```text
+  • "draft"     — save it, publish nothing. No job is queued. Use this when
+                  the human has not explicitly asked to publish, and when the
+                  monthly post limit is reached (drafts are exempt).
+  • "now"       — publish IMMEDIATELY and irreversibly. Only on an explicit
+                  instruction to post now.
+  • "next_slot" — the next open slot in the user's posting schedule, resolved
+                  server-side at call time (so parallel calls never collide).
+                  Call get_queue_slots first if you want to show the human
+                  the actual times.
+  • an ISO-8601 timestamp, e.g. "2026-08-12T15:00:00Z" — must be in the future.
+```
+Target accounts with EXACTLY ONE of: account_ids (explicit), group_ids (a
+whole channel group), or platforms (x, linkedin, linkedin_page, facebook,
+instagram, pinterest, youtube, tiktok). `platforms` resolves to ALL active
+accounts on that platform and errors when a platform has more than one, so
+pass account_ids to disambiguate.
+
+Optionally attach media from the library by id.
+
+DEPRECATED: the old `scheduled_at` parameter still works for one release and
+is equivalent to passing the same timestamp in `when`. It is ignored when
+`when` is also given. Omitting BOTH is an error — it no longer publishes.
+
+## `update_post`
+
+Update a draft or scheduled post: content, scheduled_at, target accounts (account_ids, group_ids, or platforms), media, or per-account platform_content/platform_options. Only fields you provide are changed — omitted per-account overrides are preserved. Only draft and scheduled posts can be updated.
+
+## `get_accounts`
+
+List all connected social media accounts and their status.
+
+## `get_tiktok_creator_info`
+
+Live TikTok posting options for one connected TikTok account. Call this
+BEFORE scheduling any TikTok post — TikTok requires the privacy level to be
+chosen from this account's own current options, and rejects a post that uses
+anything else.
+
+Returns: `privacy_level_options` (the only values `privacy_level` may take),
+which interaction toggles the creator has disabled, `max_video_post_duration_sec`,
+and `can_post` (false when the account has hit TikTok's daily post cap —
+roughly 15 posts per creator per day, shared across every tool).
+
+Pass the chosen values to schedule_post via `platform_options`.
+
+## `get_groups`
+
+List the authenticated user's channel groups and the account ids each contains. Use a group_id from here to target schedule_post/update_post at a whole group.
+
+## `get_capabilities`
+
+Discover what this account can actually post: which platforms are available,
+the exact `platform_options` keys and allowed values for each, media rules
+(max images/videos, whether media is required) and character limits, plus
+upload size limits.
+
+CALL THIS BEFORE sending `platform_options` to schedule_post or update_post.
+Unknown or misspelled option keys are SILENTLY DROPPED and the call still
+succeeds — so a guessed key does not error, it just publishes with the
+platform default (for example a post you meant to restrict goes out public).
+Only send keys returned here for that platform.
+
+Returns `platforms.available` (post only to these), `platforms.unavailable`
+(with the reason each is blocked), `platform_options` keyed by platform,
+`media_rules` keyed by platform, and `limits` for uploads.
+
+## `get_queue_slots`
+
+List the next open slots in the user's posting schedule, so you can show a
+human real options ("Tue 9:00 AM or Wed 1:00 PM?") before writing anything.
+Read-only: it creates nothing and reserves nothing.
+
+Each slot has an `iso` UTC timestamp (pass it straight to schedule_post's
+`when`) and a human `label` in the schedule's own timezone.
+
+SLOTS ARE COMPUTED, NOT RESERVED. They are derived at call time from the
+posting schedule minus the minutes already taken by scheduled posts, so the
+same slot is returned to every caller until something actually occupies it.
+Do not treat a slot as claimed. For a single post prefer `when="next_slot"`,
+which resolves the slot server-side at write time — that is what stops a
+batch of posts all landing on the same minute.
+
+An empty `slots` list means the user has no posting schedule set up; use an
+explicit timestamp or `when="draft"` instead of retrying.
+
+## `list_posts`
+
+List the user's posts, newest-scheduled first. Defaults to `status="scheduled"`
+(the upcoming queue); pass `status="draft"` to find posts created with
+schedule_post `when="draft"`, or "published", "failed", or "all".
+
+`content_preview` is TRUNCATED to 100 characters and is for display only —
+never write it back. Passing it to update_post's `content` REPLACES the
+caption and would silently shorten the user's post. Call get_post for the
+full content before editing.
+
+## `list_scheduled`
+
+DEPRECATED — use `list_posts` instead. This name will be removed in a future
+release, and it can only ever return SCHEDULED posts, so drafts created with
+schedule_post `when="draft"` are invisible to it. `list_posts` takes a
+`status` filter ("scheduled", "draft", "published", "failed", "all").
+
+Lists upcoming scheduled posts. `content_preview` is TRUNCATED to 100
+characters and is for display only — never write it back. Passing it to
+update_post's `content` REPLACES the caption and would silently shorten the
+user's post. Call get_post for the full content before editing.
+
+## `get_post`
+
+Get a single post by id, including its derived outcome and per-account publish status. Also finds cancelled and deleted posts, reporting them with a deleted_at timestamp — those can be brought back with restore_post.
+
+## `cancel_post`
+
+Cancel a scheduled post before it publishes. Only posts in the scheduled state can be cancelled — use delete_post for any other state. This is a soft delete: the post is recoverable with restore_post.
+
+## `publish_now`
+
+Publish an existing draft, scheduled or failed post immediately instead of waiting for its scheduled time. Irreversible once it goes out — confirm with the human first. Returns straight away; publishing happens in the background, so call get_post afterwards to read the per-channel outcome.
+
+## `retry_post`
+
+Retry only the channels that failed on a post, leaving channels that already published untouched. Use this after get_post reports a failed or partial outcome. Returns straight away; call get_post afterwards to read the new per-channel outcome.
+
+## `duplicate_post`
+
+Copy an existing post (content, first comment, channels and media) into a new draft. Nothing is scheduled or sent — use update_post to set a time, or publish_now to send it. Channels disconnected since the original was written are dropped from the copy.
+
+## `delete_post`
+
+Delete a post in any state. This is a soft delete — the post is recoverable with restore_post, and deleting a scheduled post also stops it from publishing. Deleting a post that already published does NOT remove it from the social platform; it only removes it from Schedule & Chill.
+
+## `restore_post`
+
+Restore a post that was removed by delete_post or cancel_post. A post whose scheduled time has already passed is restored as a draft rather than re-armed, so restoring never publishes anything by itself.
+
+## `get_stats`
+
+Get posting statistics: total, published, scheduled, draft and failed post counts, plus media and connected account totals.
+
+## `get_analytics`
+
+Engagement analytics for published posts over a date window: reach, impressions, likes/comments/shares, engagement rate, per-channel and per-platform breakdowns, and the top posts. Defaults to the last 7 days in the user's own timezone. Use get_stats instead if you only need post counts.
+
+## `browse_media`
+
+Search and browse the media library. Returns media items with ids that can be attached
+to posts via schedule_post.
+
+`search` matches the filename, the description (`alt_text`) AND the tags, so a query
+like "gym" finds a clip whose description says so even when the filename does not.
+
+`tags` narrows rather than widens: every tag given must be present. Call
+list_asset_vocabulary first to see which folders and tags actually exist — inventing a
+tag name returns nothing rather than an error.
+
+Results carry `alt_text` and `duration`, which is what lets you tell two clips apart
+without downloading them. `total` reports how many matched before the limit was applied.
+
+## `upload_media`
+
+Add a media file to the library. Returns a media_id you attach to posts via schedule_post.
+
+Two modes via the "source" param:
+
+- source="url" (default): the server downloads the file from a public URL, runs it through
+```text
+  the media optimizer (thumbnail + ffprobe), and stores it. Good for files the server can
+  reach over the network. Requires "url" and "filename".
+```
+- source="local": for a file on YOUR machine, of ANY size, with NO ~100MB Cloudflare 413.
+```text
+  This mode does NOT upload bytes — it OPENS a resumable REST session and returns an
+  envelope: {upload_id, chunk_endpoint, complete_endpoint, chunk_size, size_bytes,
+  received_bytes, expires_at}. You then stream the file to the REST API yourself, in
+  strict sequence (NO parallel PATCH, one fresh connection per chunk):
+    1. Read the file in chunk_size-byte chunks.
+    2. PATCH each chunk's raw bytes to `chunk_endpoint?offset=N` with header
+       `Content-Type: application/octet-stream` (raw --data-binary body, NOT multipart),
+       where N is the running byte offset (0, chunk_size, 2*chunk_size, ...).
+    3. When all bytes are sent, POST complete_endpoint to finalize; it returns the Media row.
+  Authenticate every REST call with the SAME Sanctum bearer you use for MCP — the /mcp and
+  /api/* guards are unified. Use a token with '*' abilities (the default from the API-keys
+  screen); a non-'*' token gets 401/403 on the REST chunk PATCHes. Requires "filename",
+  "mime_type", and "size_bytes"; "sha256" is optional but recommended (finalize verifies
+  the assembled file against it).
+```
+Full copy-paste curl recipe: https://schedulenchill.com/docs/rest-api/media
+
+## `update_media`
+
+Set the description, tags or folder on a library item. This is how an asset becomes
+findable: browse_media searches `alt_text` and tags, so an item with neither is
+effectively invisible unless you already know its filename.
+
+Write `alt_text` as the sentence you would want to read in six months — what is in the
+shot, who is speaking, what language, whether there is sound. A filename is not a
+description.
+
+Only the fields you pass are changed. To clear a field, pass an empty value: `""` for
+alt_text or folder, `[]` for tags. Omitting a field leaves it alone.
+
+Call list_asset_vocabulary first and reuse the tags that already exist. Inventing a
+near-miss ("gym-video" when the library uses "topic:gym") makes the asset unfindable by
+every query that follows the convention.
+
+## `list_asset_vocabulary`
+
+List the folders and tags actually in use in the media library, with counts.
+
+Call this before browse_media (to filter with terms that exist) and before update_media
+(to tag with the convention already in the library rather than a near-miss). A guessed
+tag returns an empty result rather than an error, which reads as "there is no such
+footage" when the footage is right there under a different name.
+
+---
+
+# Resources
+
+Read-only. No side effects.
+
+
+## `Connected Accounts`
+
+List of the active connected social media accounts.
+
+## `Upcoming Schedule`
+
+The next 20 upcoming scheduled posts. `content_preview` is truncated to 150 characters — display only, never write it back into update_post.
+
+## `Media Library`
+
+The 20 most recent media files in the library.
+
+## `Get Started`
+
+Copy-pasteable quickstart: discover accounts/groups, upload media, then schedule a post.
+
+---
+
+# Prompts
+
+
+## `content_idea`
+
+Generate content ideas for social media posts.
+
+## `draft_post`
+
+Help draft a social media post about a given topic.
