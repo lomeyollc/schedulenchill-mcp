@@ -4,7 +4,11 @@
   "title": "Schedule & Chill",
   "description": "A free social media scheduler your AI tools can post through — LinkedIn, Bluesky, Mastodon, YouTube.",
   "websiteUrl": "https://schedulenchill.com/mcp-server",
-  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/lomeyollc/schedulenchill-mcp",
+    "source": "github"
+  },
+  "version": "1.0.1",
   "remotes": [
     {
       "type": "streamable-http",
