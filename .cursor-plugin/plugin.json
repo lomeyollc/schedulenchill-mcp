@@ -1,0 +1,15 @@
+{
+  "name": "schedule-and-chill",
+  "displayName": "Schedule & Chill",
+  "version": "1.0.0",
+  "description": "Draft, schedule and publish social posts to LinkedIn, YouTube, TikTok, Bluesky and Mastodon from Cursor, then see how they performed.",
+  "author": {
+    "name": "Lomeyo, LLC",
+    "email": "support@schedulenchill.com"
+  },
+  "homepage": "https://schedulenchill.com/mcp-server",
+  "repository": "https://github.com/lomeyollc/schedulenchill-mcp",
+  "license": "MIT",
+  "keywords": ["social media", "scheduling", "linkedin", "youtube", "tiktok", "bluesky", "mastodon", "mcp"],
+  "logo": "assets/logo.png"
+}

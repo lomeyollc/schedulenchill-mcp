@@ -1,7 +1,7 @@
 # Schedule & Chill MCP Server
 
 A hosted [Model Context Protocol](https://modelcontextprotocol.io) server that lets an AI
-agent schedule and publish social media posts — **LinkedIn, Bluesky, Mastodon and YouTube**.
+agent schedule and publish social media posts — **LinkedIn, YouTube, TikTok, Bluesky and Mastodon**.
 
 No install, no API key, no glue code. Paste one URL into your MCP client, approve a consent
 screen, and the agent gets 22 typed tools.
@@ -10,11 +10,22 @@ screen, and the agent gets 22 typed tools.
 https://schedulenchill.com/mcp-oauth
 ```
 
-**Free.** There is no paid plan and no credit card.
+**Free plan available.** X is a paid add-on. Instagram, Facebook and LinkedIn company pages
+are not supported.
 
 ---
 
-## Connect it
+## Connect
+
+| App | How |
+|---|---|
+| claude.ai | Settings → Connectors → **Add custom connector**, then paste the URL. |
+| ChatGPT | [Plugins](https://chatgpt.com/plugins) → **+** → **Add custom MCP server**, then paste the URL. The directory package is in [`packages/chatgpt`](packages/chatgpt). |
+| Cursor | This repo is a Cursor plugin: [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json) and [`mcp.json`](mcp.json). Or add the URL to your own `mcp.json`. |
+
+Each app opens a browser window once, so you can sign in and approve access.
+
+### Other clients
 
 <details open>
 <summary><b>Claude Code</b></summary>
@@ -122,7 +133,8 @@ Published to the [Official MCP Registry](https://registry.modelcontextprotocol.i
 
 ## What this repo is
 
-Docs and the registry manifest for a **hosted** server. There is nothing to run locally —
+Docs, the registry manifest and the directory packages (ChatGPT in `packages/chatgpt`,
+Cursor at the repo root) for a **hosted** server. There is nothing to run locally —
 the server is operated by Schedule & Chill, in the same codebase as its REST API, so the
 two surfaces do not drift apart. The product source is not open.
 
@@ -132,8 +144,8 @@ Issues and pull requests on the docs are welcome.
 
 - Product — <https://schedulenchill.com>
 - MCP server overview — <https://schedulenchill.com/mcp-server>
-- Connect your AI tool — <https://schedulenchill.com/docs/mcp/connect>
-- REST API docs — <https://schedulenchill.com/docs>
+- Connect your AI tool — <https://schedulenchill.com/help/developers/mcp/connect>
+- REST API docs — <https://schedulenchill.com/help/developers>
 - Machine-readable facts — <https://schedulenchill.com/llms.txt>
 
 Built by [Zakir Hossen](https://github.com/devzakir) · Lomeyo, LLC · MIT licensed docs.
