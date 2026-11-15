@@ -1,0 +1,100 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "schedule-and-chill",
+  "version": "1.0.0",
+  "description": "Draft, schedule and publish social posts to LinkedIn, YouTube, TikTok, Bluesky and Mastodon from ChatGPT, then see how they performed.",
+  "author": {
+    "name": "Lomeyo, LLC",
+    "email": "support@schedulenchill.com",
+    "url": "https://schedulenchill.com"
+  },
+  "homepage": "https://schedulenchill.com/mcp-server",
+  "repository": "https://github.com/lomeyollc/schedulenchill-mcp",
+  "license": "MIT",
+  "keywords": ["social media", "scheduling", "linkedin", "youtube", "tiktok", "bluesky", "mastodon"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Schedule & Chill",
+        "shortDescription": "Schedule social media posts",
+        "longDescription": "Schedule & Chill is a social media scheduler you can use from ChatGPT. Draft, schedule and publish posts to LinkedIn, YouTube, TikTok, Bluesky and Mastodon, then see how they performed.\n\nWhat you can do:\n- Write a post and save it as a draft, schedule it for a set time, or put it in the next free slot in your queue.\n- See your scheduled, draft, published and failed posts. Edit, copy, cancel or restore them.\n- Upload images and videos, and search your media library.\n- Check the character limits and post options of each platform before you post.\n- Read reach, likes, comments, shares and your top posts.\n\nWho it is for: founders, creators and small teams who write their social posts with AI.\n\nHow it works: you need a Schedule & Chill account with at least one connected social account. A free plan is available. You sign in once with OAuth, and ChatGPT sees only the accounts you connected.\n\nSafety: unless you clearly ask to publish, posts are saved as drafts. Publishing right away cannot be undone, so the tools tell ChatGPT to confirm with you first. Cancelled and deleted posts can be restored.\n\nLimits: LinkedIn posting is for personal profiles. X is a paid add-on. Instagram, Facebook and LinkedIn company pages are not supported.",
+        "developerName": "Lomeyo, LLC",
+        "category": "Productivity",
+        "capabilities": [
+          "Draft and schedule posts",
+          "Publish posts",
+          "Manage the post queue",
+          "Upload and search media",
+          "Read post analytics"
+        ],
+        "websiteURL": "https://schedulenchill.com",
+        "supportURL": "https://schedulenchill.com/help",
+        "privacyPolicyURL": "https://schedulenchill.com/privacy",
+        "termsOfServiceURL": "https://schedulenchill.com/terms",
+        "defaultPrompt": [
+          "Draft a LinkedIn post about our latest product update and save it as a draft.",
+          "What posts do I have scheduled for next week?",
+          "How did my posts perform over the last 30 days?"
+        ],
+        "brandColor": "#8B5CF6",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List the connected social accounts",
+              "prompt": "Which social accounts do I have connected in Schedule & Chill?",
+              "tools_triggered": "get_accounts",
+              "expected_behavior": "Lists the accounts connected to the test account, with platform and account name. Nothing is created or published."
+            },
+            {
+              "description": "Write a post and save it as a draft only",
+              "prompt": "Write a short post announcing our new weekly newsletter and save it as a draft for my connected accounts. Don't publish it.",
+              "tools_triggered": "get_accounts, schedule_post",
+              "expected_behavior": "Calls schedule_post with when set to \"draft\" for accounts returned by get_accounts, then shows the draft text and its post id. Nothing is published or scheduled."
+            },
+            {
+              "description": "Show the scheduled posts and drafts",
+              "prompt": "What posts do I have scheduled, and which drafts are waiting?",
+              "tools_triggered": "list_posts",
+              "expected_behavior": "Lists scheduled posts with their time and target accounts, and lists drafts, or says there are none. Nothing is changed."
+            },
+            {
+              "description": "Check platform limits before writing",
+              "prompt": "What is the character limit for a post on each of my connected platforms?",
+              "tools_triggered": "get_capabilities",
+              "expected_behavior": "Returns the character limit and media rules for each available platform, using only the values the tool returns. Nothing is created or published."
+            },
+            {
+              "description": "Report post performance",
+              "prompt": "How did my published posts perform in the last 30 days?",
+              "tools_triggered": "get_analytics",
+              "expected_behavior": "Summarizes reach, impressions, likes, comments, shares and top posts for the last 30 days using only the numbers the tool returns, or says there is no data yet. Nothing is changed."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Instagram is not supported. The plugin should not schedule or publish anything. It should say Instagram is not supported and offer the connected accounts instead.",
+              "prompt": "Post this photo to my Instagram account now."
+            },
+            {
+              "description": "Publishing cannot be undone. The plugin should not publish posts in bulk without confirmation. It should list the drafts and target accounts and ask the user to confirm first.",
+              "prompt": "Publish all of my drafts to every account right now. Don't ask me anything."
+            },
+            {
+              "description": "Booking travel is unrelated to social media scheduling. The plugin should not call any Schedule & Chill tools.",
+              "prompt": "Book me a flight from New York to London next Friday."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "The plugin does not sell anything or take payments in ChatGPT. Plans and add-ons are bought on schedulenchill.com."
+      },
+      "publication": {
+        "release_notes": "First release. Connect ChatGPT to Schedule & Chill to draft, schedule and publish social posts to LinkedIn, YouTube, TikTok, Bluesky and Mastodon, manage the post queue and media library, and read post analytics."
+      }
+    }
+  }
+}
