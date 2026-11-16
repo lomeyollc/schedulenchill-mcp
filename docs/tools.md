@@ -33,8 +33,9 @@ irreversible and is never assumed:
   • an ISO-8601 timestamp, e.g. "2026-08-12T15:00:00Z" — must be in the future.
 ```
 Target accounts with EXACTLY ONE of: account_ids (explicit), group_ids (a
-whole channel group), or platforms (x, linkedin, linkedin_page, facebook,
-instagram, pinterest, youtube, tiktok). `platforms` resolves to ALL active
+whole channel group), or platforms (a platform slug such as linkedin,
+youtube, tiktok, bluesky, mastodon or x — call get_accounts for the ones
+this account can post to). `platforms` resolves to ALL active
 accounts on that platform and errors when a platform has more than one, so
 pass account_ids to disambiguate.
 

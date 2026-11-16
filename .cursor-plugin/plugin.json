@@ -2,7 +2,7 @@
   "name": "schedule-and-chill",
   "displayName": "Schedule & Chill",
   "version": "1.0.0",
-  "description": "Draft, schedule and publish social posts to LinkedIn, YouTube, TikTok, Bluesky and Mastodon from Cursor, then see how they performed.",
+  "description": "Draft, schedule and publish social posts to LinkedIn, YouTube, TikTok, Bluesky and Mastodon (X as a paid add-on) from Cursor, then see how they performed.",
   "author": {
     "name": "Lomeyo, LLC",
     "email": "support@schedulenchill.com"

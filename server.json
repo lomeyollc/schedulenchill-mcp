@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.schedulenchill/mcp",
   "title": "Schedule & Chill",
-  "description": "A free social media scheduler your AI tools can post through — LinkedIn, Bluesky, Mastodon, YouTube.",
+  "description": "Social scheduler for AI tools. Free: LinkedIn, YouTube, TikTok, Bluesky, Mastodon. X: paid add-on.",
   "websiteUrl": "https://schedulenchill.com/mcp-server",
   "repository": {
     "url": "https://github.com/lomeyollc/schedulenchill-mcp",
     "source": "github"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "remotes": [
     {
       "type": "streamable-http",
