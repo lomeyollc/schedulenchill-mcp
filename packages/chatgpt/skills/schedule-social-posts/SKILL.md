@@ -1,6 +1,6 @@
 ---
 name: schedule-social-posts
-description: Draft, schedule and publish social media posts with Schedule & Chill, and check how they performed. Use when the user wants to write a post for LinkedIn, YouTube, TikTok, Bluesky, Mastodon or X, see their post queue, pick a posting time, attach media, or read post analytics.
+description: Draft, schedule and publish social media posts with Schedule & Chill, and check how they performed. Use when the user wants to write a post for LinkedIn, YouTube, TikTok, Bluesky, Mastodon or another connected account, see their post queue, pick a posting time, attach media, or read post analytics.
 ---
 
 # Schedule social posts
@@ -17,7 +17,7 @@ Use the Schedule & Chill tools to manage the user's social media posts.
 
 - `schedule_post` needs a `when` value: `"draft"`, `"now"`, `"next_slot"` or an ISO-8601 time.
 - If the user has not clearly asked to publish, use `"draft"` and show them the draft.
-- Call `get_queue_slots` to show real free times. Slots are not reserved, so for one post prefer `"next_slot"`.
+- Call `get_queue_slots` to show real open times. Slots are not reserved, so for one post prefer `"next_slot"`.
 
 ## Ask before anything that cannot be undone
 
