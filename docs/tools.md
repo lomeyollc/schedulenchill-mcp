@@ -32,6 +32,7 @@ irreversible and is never assumed:
                   the actual times.
   • an ISO-8601 timestamp, e.g. "2026-08-12T15:00:00Z" — must be in the future.
 ```
+
 Target accounts with EXACTLY ONE of: account_ids (explicit), group_ids (a
 whole channel group), or platforms (a platform slug such as linkedin,
 youtube, tiktok, bluesky, mastodon or x — call get_accounts for the ones
@@ -39,7 +40,8 @@ this account can post to). `platforms` resolves to ALL active
 accounts on that platform and errors when a platform has more than one, so
 pass account_ids to disambiguate.
 
-Optionally attach media from the library by id.
+Optionally attach media from the library with media_ids: the media id, or
+the storage id or link of a file already in the library.
 
 DEPRECATED: the old `scheduled_at` parameter still works for one release and
 is equivalent to passing the same timestamp in `when`. It is ignored when
@@ -51,7 +53,7 @@ Update a draft or scheduled post: content, scheduled_at, target accounts (accoun
 
 ## `get_accounts`
 
-List all connected social media accounts and their status.
+List all connected social media accounts and their status. `max_characters` is each account's real caption limit and overrides the platform default in get_capabilities: an X account on a paid tier (Basic, Premium, Premium+) allows 25,000 where the X default is 280. `option_defaults` is what a platform option resolves to on that account when a post leaves it out (a YouTube channel can default to private); it overrides the get_capabilities default.
 
 ## `get_tiktok_creator_info`
 
@@ -66,6 +68,22 @@ and `can_post` (false when the account has hit TikTok's daily post cap —
 roughly 15 posts per creator per day, shared across every tool).
 
 Pass the chosen values to schedule_post via `platform_options`.
+
+## `get_youtube_playlists`
+
+The playlists on one connected YouTube channel. Call this before setting the
+YouTube `playlist_id` option on schedule_post or update_post, and pass one of
+the returned `id` values (they start with "PL").
+
+`playlists_status` says whether this channel can add an upload to a playlist:
+- `ready`: it can.
+- `reconnect_required`: a human must reconnect the channel once to allow
+```text
+  playlists; hand them `reconnect_url`.
+```
+- `unavailable`: playlists are switched off for this account.
+The video still publishes when the playlist step cannot run; the post's
+channel then carries a `playlist_error` explaining why.
 
 ## `get_groups`
 
@@ -144,7 +162,7 @@ Publish an existing draft, scheduled or failed post immediately instead of waiti
 
 ## `retry_post`
 
-Retry only the channels that failed on a post, leaving channels that already published untouched. Use this after get_post reports a failed or partial outcome. Returns straight away; call get_post afterwards to read the new per-channel outcome.
+Retry only the channels that failed on a post, leaving channels that already published untouched. Use this after get_post reports a failed or partial outcome. A failed TikTok channel with no privacy choice is not sent: it stays failed and is listed in skipped, with the fix, while the other failed channels are retried. Returns straight away; call get_post afterwards to read the new per-channel outcome.
 
 ## `duplicate_post`
 
@@ -164,7 +182,7 @@ Get posting statistics: total, published, scheduled, draft and failed post count
 
 ## `get_analytics`
 
-Engagement analytics for published posts over a date window: reach, impressions, likes/comments/shares, engagement rate, per-channel and per-platform breakdowns, and the top posts. Defaults to the last 7 days in the user's own timezone. Use get_stats instead if you only need post counts.
+Engagement analytics for published posts over a date window: reach, impressions, likes/comments/shares, video views, engagement rate, per-channel and per-platform breakdowns, and the top posts. Defaults to the last 7 days in the user's own timezone. Use get_stats instead if you only need post counts.
 
 ## `browse_media`
 
@@ -183,33 +201,31 @@ without downloading them. `total` reports how many matched before the limit was 
 
 ## `upload_media`
 
-Add a media file to the library. Returns a media_id you attach to posts via schedule_post.
+Add a file to the media library. Returns a media_id to pass in media_ids on schedule_post
+or update_post. Images and video can be attached to posts; audio is stored for editing
+only and can never be attached.
 
-Two modes via the "source" param:
+Choose the mode with "source":
 
-- source="url" (default): the server downloads the file from a public URL, runs it through
+- source="url" (the default): pass a public http(s) URL and the filename. The server
 ```text
-  the media optimizer (thumbnail + ffprobe), and stores it. Good for files the server can
-  reach over the network. Requires "url" and "filename".
+  downloads the file itself, makes a thumbnail, reads its dimensions and duration, and
+  stores it. The URL must open without a login.
 ```
-- source="local": for a file on YOUR machine, of ANY size, with NO ~100MB Cloudflare 413.
+
+- source="local": only for a client that can read files on the person's computer and
 ```text
-  This mode does NOT upload bytes — it OPENS a resumable REST session and returns an
-  envelope: {upload_id, chunk_endpoint, complete_endpoint, chunk_size, size_bytes,
-  received_bytes, expires_at}. You then stream the file to the REST API yourself, in
-  strict sequence (NO parallel PATCH, one fresh connection per chunk):
-    1. Read the file in chunk_size-byte chunks.
-    2. PATCH each chunk's raw bytes to `chunk_endpoint?offset=N` with header
-       `Content-Type: application/octet-stream` (raw --data-binary body, NOT multipart),
-       where N is the running byte offset (0, chunk_size, 2*chunk_size, ...).
-    3. When all bytes are sent, POST complete_endpoint to finalize; it returns the Media row.
-  Authenticate every REST call with the SAME Sanctum bearer you use for MCP — the /mcp and
-  /api/* guards are unified. Use a token with '*' abilities (the default from the API-keys
-  screen); a non-'*' token gets 401/403 on the REST chunk PATCHes. Requires "filename",
-  "mime_type", and "size_bytes"; "sha256" is optional but recommended (finalize verifies
-  the assembled file against it).
+  send its own HTTP requests. Pass filename, mime_type and size_bytes (sha256 optional).
+  This call uploads nothing: it opens a resumable upload session and returns signed
+  links to send the file to, with the chunk size and expiry. The links need no API key
+  and no sign-in, so they work the same for a client connected with OAuth or with an
+  API key. The finish link answers with the stored file; its `id` is the media_id.
+  Steps: https://schedulenchill.com/help/developers/rest-api/media
 ```
-Full copy-paste curl recipe: https://schedulenchill.com/docs/rest-api/media
+
+folder, tags and alt_text work in both modes. Set alt_text: it is what browse_media
+searches. If the file is only on the person's computer and you cannot read it, ask them
+for a public link to it.
 
 ## `update_media`
 
