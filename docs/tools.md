@@ -30,8 +30,16 @@ irreversible and is never assumed:
                   server-side at call time (so parallel calls never collide).
                   Call get_queue_slots first if you want to show the human
                   the actual times.
-  • an ISO-8601 timestamp, e.g. "2026-08-12T15:00:00Z" — must be in the future.
+  • an ISO-8601 timestamp — must be in the future. With an offset or Z
+    ("2026-08-12T15:00:00+06:00", "2026-08-12T09:00:00Z") it is that exact
+    instant. WITHOUT one ("2026-08-12T15:00") it is read in the user's
+    profile time zone (`timezone` in the reply); a user with no time zone
+    set gets UTC and a warning. Include the offset to be exact.
 ```
+
+The reply echoes the resolved time: `scheduled_at_utc`, `scheduled_at_local`
+(ISO-8601 with the local offset) and `timezone`. Relay the local time to
+the human so a wrong zone is caught before the post goes out.
 
 Target accounts with EXACTLY ONE of: account_ids (explicit), group_ids (a
 whole channel group), or platforms (a platform slug such as linkedin,
@@ -49,7 +57,7 @@ is equivalent to passing the same timestamp in `when`. It is ignored when
 
 ## `update_post`
 
-Update a draft or scheduled post: content, scheduled_at, target accounts (account_ids, group_ids, or platforms), media, or per-account platform_content/platform_options. Only fields you provide are changed — omitted per-account overrides are preserved. Only draft and scheduled posts can be updated.
+Update a draft or scheduled post: content, scheduled_at, target accounts (account_ids, group_ids, or platforms), media, or per-account platform_content/platform_options. Only fields you provide are changed — omitted per-account overrides are preserved. Only draft and scheduled posts can be updated. A scheduled_at without an offset or Z is read in the user's profile time zone (UTC if none is set); the reply echoes scheduled_at_utc, scheduled_at_local and timezone.
 
 ## `get_accounts`
 
