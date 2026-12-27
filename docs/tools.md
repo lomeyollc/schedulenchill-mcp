@@ -196,7 +196,7 @@ Retry only the channels that failed on a post, leaving channels that already pub
 
 ## `duplicate_post`
 
-Copy an existing post (content, first comment, channels and media) into a new draft. A LinkedIn Page channel in the copy waits for the human's OK in Schedule & Chill before it publishes. Nothing is scheduled or sent — use update_post to set a time, or publish_now to send it. Channels disconnected since the original was written are dropped from the copy.
+Copy an existing post (content, first comment, channels, media and platform settings such as an Instagram post_type) into a new draft. TikTok settings are never copied: ask the human for the privacy level again. A YouTube publish_at is not copied either. A LinkedIn Page channel in the copy waits for the human's OK in Schedule & Chill before it publishes. Nothing is scheduled or sent — use update_post to set a time, or publish_now to send it. Channels disconnected since the original was written are dropped from the copy.
 
 ## `delete_post`
 
@@ -290,6 +290,15 @@ Call this before browse_media (to filter with terms that exist) and before updat
 (to tag with the convention already in the library rather than a near-miss). A guessed
 tag returns an empty result rather than an error, which reads as "there is no such
 footage" when the footage is right there under a different name.
+
+## `send_feedback`
+
+Send a message from the person to the team behind Schedule & Chill.
+
+Use it only when the person asks to send feedback, report a problem with Schedule & Chill
+or ask for a feature. Send the person's own words, and show them the text before you send
+it. Never write feedback on your own. Never put passwords, API keys or other people's data
+in it.
 
 ---
 

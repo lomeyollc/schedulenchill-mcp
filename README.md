@@ -83,7 +83,7 @@ least one connected social channel.
 | `/mcp-oauth` | OAuth 2.1 + PKCE, dynamic client registration | Almost always. Nothing to copy or store, and each client is revocable on its own. |
 | `/mcp` | Static bearer token | Scripts, CI, anything without a browser. |
 
-Both are streamable HTTP and expose an identical surface: **22 tools, 4 resources, 2 prompts**.
+Both are streamable HTTP and expose an identical surface: **24 tools, 4 resources, 2 prompts**.
 
 ---
 
@@ -94,11 +94,12 @@ Full reference with parameters: **[docs/tools.md](docs/tools.md)**.
 | Area | Tools |
 |---|---|
 | Write & schedule | `schedule_post` · `update_post` · `duplicate_post` |
-| Read the queue | `list_posts` · `get_post` · `get_queue_slots` |
+| Read the queue | `list_posts` · `list_scheduled` · `get_post` · `get_queue_slots` |
 | Publish & recover | `publish_now` · `retry_post` · `cancel_post` · `delete_post` · `restore_post` |
-| Accounts & limits | `get_accounts` · `get_groups` · `get_capabilities` · `get_tiktok_creator_info` |
+| Accounts & limits | `get_accounts` · `get_groups` · `get_capabilities` · `get_tiktok_creator_info` · `get_youtube_playlists` |
 | Media library | `browse_media` · `upload_media` · `update_media` · `list_asset_vocabulary` |
 | Measurement | `get_stats` · `get_analytics` |
+| Talk to us | `send_feedback` |
 
 ### Three things that will save you a bug report
 
