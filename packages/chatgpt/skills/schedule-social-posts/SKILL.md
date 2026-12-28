@@ -1,6 +1,6 @@
 ---
 name: schedule-social-posts
-description: Draft, schedule and publish social media posts with Schedule & Chill, and check how they performed. Use when the user wants to write a post for LinkedIn, YouTube, TikTok, Bluesky, Mastodon or another connected account, see their post queue, pick a posting time, attach media, or read post analytics.
+description: Draft, schedule and publish social media posts with Schedule & Chill, and check how they performed. Use when the user wants to write a post for YouTube, TikTok, LinkedIn, Instagram, a Facebook Page, Bluesky, Mastodon or another connected account, see their post queue, pick a posting time, attach media, or read post analytics.
 ---
 
 # Schedule social posts
@@ -37,4 +37,6 @@ Use the Schedule & Chill tools to manage the user's social media posts.
 
 ## Not supported
 
-Instagram, Facebook and LinkedIn company pages are not supported. If the user asks for them, say so and offer their connected accounts instead.
+- LinkedIn company pages, Threads and Pinterest are not supported. If the user asks for them, say so and offer their connected accounts instead.
+- Instagram works with Business and Creator accounts only, and every Instagram post needs a photo or a video.
+- Facebook means a Page the user manages. Personal profiles and groups are not supported.

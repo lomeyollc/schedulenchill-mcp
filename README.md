@@ -1,17 +1,18 @@
 # Schedule & Chill MCP Server
 
 A hosted [Model Context Protocol](https://modelcontextprotocol.io) server that lets an AI
-agent schedule and publish social media posts — **LinkedIn, YouTube, TikTok, Bluesky and Mastodon**.
+agent schedule and publish social media posts — **YouTube, TikTok, LinkedIn, Instagram, Facebook Pages,
+Bluesky and Mastodon**.
 
 No install, no API key, no glue code. Paste one URL into your MCP client, approve a consent
-screen, and the agent gets 22 typed tools.
+screen, and the agent gets 24 typed tools.
 
 ```
 https://schedulenchill.com/mcp-oauth
 ```
 
-**Free plan available.** X is a paid add-on. Instagram, Facebook and LinkedIn company pages
-are not supported.
+**Free plan available.** X is a paid add-on. Instagram needs a Business or Creator account.
+Facebook means a Page you manage, not a personal profile. LinkedIn company pages are not supported.
 
 ---
 

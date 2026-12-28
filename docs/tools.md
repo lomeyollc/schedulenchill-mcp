@@ -46,7 +46,7 @@ the local time to the human so a wrong zone is caught before the post goes out.
 
 Target accounts with EXACTLY ONE of: account_ids (explicit), group_ids (a
 whole brand, also called a channel group), or platforms (a platform slug such as linkedin,
-youtube, tiktok, bluesky, mastodon or x — call get_accounts for the ones
+youtube, tiktok, instagram, facebook, bluesky, mastodon or x — call get_accounts for the ones
 this account can post to). `platforms` resolves to ALL active
 accounts on that platform and errors when a platform has more than one, so
 pass account_ids to disambiguate.
